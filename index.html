@@ -12,6 +12,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
+  <!-- Camera Barcode & DataMatrix Scanner -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
   <style>
     :root {
       --bg: #0b1121;
@@ -943,6 +946,102 @@
       .list-row { flex-wrap: wrap; }
       .list-actions { width: 100%; justify-content: flex-end; }
     }
+
+    /* Barcode Scanner Button, Compact Readout & Modal */
+    .search-scan-wrap {
+      flex: 1;
+      min-width: 210px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .btn-scan {
+      background: var(--primary-soft);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      padding: 7px 11px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-scan:hover { background: var(--primary); color: #052e16; }
+
+    .scan-readout {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 0.75rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .scan-readout.show { display: flex; }
+    .scan-readout.ok { border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.08); }
+    .scan-readout.warn { border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.08); }
+    .scan-readout.err { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.08); }
+    .scan-readout-text {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .scan-code-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 800;
+      color: var(--text);
+      background: rgba(15, 23, 42, 0.85);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      word-break: break-all;
+    }
+    .scan-readout-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn-xs {
+      background: var(--panel-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-xs:hover { border-color: var(--primary); }
+
+    #scannerModal .modal-card {
+      max-width: 440px;
+      padding: 16px;
+    }
+    #qr-reader {
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid var(--border);
+      min-height: 240px;
+    }
+    .scanner-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
   </style>
 </head>
 <body>
@@ -1033,7 +1132,10 @@
           <button class="tab-btn" data-status="all" onclick="setStatusFilter('all')">All (<span id="tabAll">0</span>)</button>
         </div>
 
-        <input type="text" class="search-input" id="quickSearch" placeholder="Search weight (e.g. 4.29), lot, variant, req..." oninput="applyWorkspaceFilters()">
+        <div class="search-scan-wrap">
+          <input type="text" class="search-input" id="quickSearch" placeholder="Search weight, lot, variant, or scan..." oninput="applyWorkspaceFilters()" onkeydown="handleSearchKeydown(event)">
+          <button class="btn-scan" type="button" onclick="openScannerModal()" title="Scan jewelry tag barcode">📷 Scan</button>
+        </div>
 
         <select class="sort-select" id="sortSelect" onchange="applyWorkspaceFilters()">
           <option value="default">Sort: Default</option>
@@ -1046,6 +1148,12 @@
           <button class="view-btn active" id="btnViewCard" onclick="setViewMode('card')">Card</button>
           <button class="view-btn" id="btnViewList" onclick="setViewMode('list')">List</button>
         </div>
+      </div>
+
+      <!-- Compact 1-Line Scan Readout (Hidden until used) -->
+      <div class="scan-readout" id="scanReadout">
+        <div class="scan-readout-text" id="scanReadoutText"></div>
+        <div class="scan-readout-actions" id="scanReadoutActions"></div>
       </div>
 
       <!-- Quick Category Filter Pills -->
@@ -1150,6 +1258,23 @@
     </div>
     <div class="lightbox-body" id="lightboxBody">
       <img id="lbImg" src="" alt="Enlarged Product">
+    </div>
+  </div>
+
+  <!-- Barcode Scanner Modal -->
+  <div class="modal-backdrop" id="scannerModal" onclick="if(event.target.id==='scannerModal') closeScannerModal()">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0; font-size:1.02rem;">📷 Scan Tag Barcode</h3>
+        <button class="lb-close" style="width:30px; height:30px; font-size:0.95rem;" onclick="closeScannerModal()">✕</button>
+      </div>
+      <p style="margin:0 0 10px 0; font-size:0.76rem; color:var(--text-muted);">Point camera at the tag DataMatrix / barcode. Auto-removes first 7 chars &amp; matches Variant + Lot.</p>
+      <div id="qr-reader"></div>
+      <div id="scannerStatusMsg" style="font-size:0.75rem; color:var(--text-muted); margin-top:8px; text-align:center;">Starting camera...</div>
+      <div class="scanner-toolbar">
+        <button class="btn" id="btnTorch" style="display:none;" onclick="toggleScannerTorch()">🔦 Torch: Off</button>
+        <button class="btn" style="margin-left:auto;" onclick="closeScannerModal()">Close</button>
+      </div>
     </div>
   </div>
 
@@ -1970,7 +2095,7 @@
 
     window.addEventListener("keydown", (e) => {
       if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
-      if (e.key === "Escape") { closeLightbox(); closeExportModal(); return; }
+      if (e.key === "Escape") { closeLightbox(); closeExportModal(); closeScannerModal(); return; }
       if (!activeCounter || viewMode !== "card" || filteredItems.length === 0) return;
 
       if (e.key === "ArrowRight") { e.preventDefault(); navigateItem(1); }
@@ -2023,6 +2148,223 @@
       XLSX.utils.book_append_sheet(wb, ws, "Recall_Status");
       const scopeTag = activeCounter ? activeCounter.replace(/\s+/g, "_") : "All_Counters";
       XLSX.writeFile(wb, `Recall_${scopeTag}_${filterStatus}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    }
+
+
+    /* =====================================================================
+       11. BARCODE SCANNER (PHONE CAMERA + HARDWARE SCANNER)
+       ===================================================================== */
+    let html5QrScanner = null;
+    let isScannerRunning = false;
+    let isTorchOn = false;
+
+    function handleSearchKeydown(e) {
+      if (e.key === "Enter") {
+        const val = (e.target.value || "").trim();
+        // If a hardware barcode scanner dumped a long code (or TAB-separated code), auto-parse it
+        if (val.length >= 20 || val.includes("\t")) {
+          e.preventDefault();
+          e.target.value = "";
+          processScannedCode(val);
+        }
+      }
+    }
+
+    function parseTagBarcode(raw) {
+      const trimmed = String(raw || "").trim();
+      if (!trimmed) return null;
+
+      // Case 1: Pre-configured hardware scanner (14-char Variant + TAB/Space + Lot)
+      const parts = trimmed.split(/[\t\s]+/).filter(Boolean);
+      if (parts.length === 2 && parts[0].length === 14 && parts[1].length >= 6) {
+        return {
+          raw: trimmed,
+          variant: parts[0].toUpperCase(),
+          lot: parts[1].toUpperCase()
+        };
+      }
+
+      // Case 2: Raw tag with 7-char prefix (e.g., H1FDNEW51F2D1VCHO2A002EA000008 or H1FDNPD 552811VJYE1A09 2JA005402)
+      const compact = trimmed.replace(/\s+/g, "").toUpperCase();
+      if (compact.length >= 22) {
+        const withoutPrefix = compact.slice(7); // Remove first 7 digits/chars
+        const variant = withoutPrefix.slice(0, 14);
+        const lot = withoutPrefix.slice(14);
+        if (variant.length === 14 && lot.length >= 4) {
+          return { raw: trimmed, variant, lot };
+        }
+      }
+
+      return { raw: trimmed, variant: "", lot: "" };
+    }
+
+    function processScannedCode(rawText) {
+      const parsed = parseTagBarcode(rawText);
+      if (!parsed) return;
+
+      const readout = document.getElementById("scanReadout");
+      const textEl = document.getElementById("scanReadoutText");
+      const actEl = document.getElementById("scanReadoutActions");
+
+      let match = null;
+      if (parsed.variant && parsed.lot) {
+        match = allItems.find(
+          it => it.variant.toUpperCase() === parsed.variant && it.lot.toUpperCase() === parsed.lot
+        );
+      }
+
+      const displayCode = (parsed.variant && parsed.lot)
+        ? `${parsed.variant} · ${parsed.lot}`
+        : parsed.raw;
+
+      if (match) {
+        if (match.counter === activeCounter) {
+          // Jump directly to the matched item in Card view
+          document.getElementById("quickSearch").value = "";
+          activeCategory = "ALL";
+          const st = getStatus(match.key);
+          if (activeStatusFilter !== "all" && activeStatusFilter !== st) {
+            activeStatusFilter = "all";
+            updateTabButtonsUI();
+          }
+          viewMode = "card";
+          document.getElementById("btnViewCard").classList.add("active");
+          document.getElementById("btnViewList").classList.remove("active");
+          applyWorkspaceFilters(true);
+
+          const pos = filteredItems.findIndex(it => it.key === match.key);
+          if (pos >= 0) {
+            currentIdx = pos;
+            currentItemKey = match.key;
+            renderWorkspaceBody();
+          }
+
+          readout.className = "scan-readout show ok";
+          textEl.innerHTML = `<span style="color:#34d399; font-weight:800;">✔ Match:</span> <span class="scan-code-pill">${escapeHtml(displayCode)}</span>`;
+          actEl.innerHTML = `
+            <button class="btn-xs" onclick="openScannerModal()">📷 Scan Next</button>
+            <button class="btn-xs" onclick="clearScanReadout()">✕</button>
+          `;
+        } else {
+          // Found in another counter
+          readout.className = "scan-readout show warn";
+          textEl.innerHTML = `<span style="color:var(--warn); font-weight:800;">⚠ In ${escapeHtml(match.counter)}:</span> <span class="scan-code-pill">${escapeHtml(displayCode)}</span>`;
+          actEl.innerHTML = `
+            <button class="btn-xs" style="border-color:var(--warn); color:var(--warn);" onclick="jumpToScannedItem('${match.counter.replace(/'/g, "\\'")}', '${match.key}')">Open</button>
+            <button class="btn-xs" onclick="openScannerModal()">📷 Retry</button>
+            <button class="btn-xs" onclick="clearScanReadout()">✕</button>
+          `;
+        }
+      } else {
+        // Not in recall list (or garbled camera read)
+        readout.className = "scan-readout show err";
+        textEl.innerHTML = `<span style="color:var(--danger); font-weight:800;">✖ Not Found:</span> <span class="scan-code-pill">${escapeHtml(displayCode)}</span>`;
+        actEl.innerHTML = `
+          <button class="btn-xs" onclick="openScannerModal()">📷 Scan Again</button>
+          <button class="btn-xs" onclick="clearScanReadout()">✕</button>
+        `;
+      }
+    }
+
+    function jumpToScannedItem(counterName, itemKey) {
+      openCounter(counterName);
+      const item = allItems.find(it => it.key === itemKey);
+      if (!item) return;
+      const st = getStatus(item.key);
+      if (activeStatusFilter !== "all" && activeStatusFilter !== st) {
+        activeStatusFilter = "all";
+        updateTabButtonsUI();
+        applyWorkspaceFilters(true);
+      }
+      const pos = filteredItems.findIndex(it => it.key === itemKey);
+      if (pos >= 0) {
+        currentIdx = pos;
+        currentItemKey = itemKey;
+        renderWorkspaceBody();
+      }
+      clearScanReadout();
+    }
+
+    function clearScanReadout() {
+      document.getElementById("scanReadout").className = "scan-readout";
+    }
+
+    async function openScannerModal() {
+      if (typeof Html5Qrcode === "undefined") {
+        alert("Scanner library is still loading. Check internet connection and try again.");
+        return;
+      }
+      document.getElementById("scannerModal").classList.add("active");
+      document.getElementById("scannerStatusMsg").innerText = "Starting rear camera...";
+      document.getElementById("btnTorch").style.display = "none";
+      isTorchOn = false;
+
+      try {
+        if (!html5QrScanner) {
+          html5QrScanner = new Html5Qrcode("qr-reader", {
+            experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+            verbose: false
+          });
+        }
+
+        const config = {
+          fps: 12,
+          qrbox: { width: 250, height: 180 },
+          formatsToSupport: [
+            Html5QrcodeSupportedFormats.DATA_MATRIX,
+            Html5QrcodeSupportedFormats.QR_CODE,
+            Html5QrcodeSupportedFormats.CODE_128,
+            Html5QrcodeSupportedFormats.CODE_39
+          ]
+        };
+
+        await html5QrScanner.start(
+          { facingMode: "environment" },
+          config,
+          (decodedText) => {
+            if (navigator.vibrate) navigator.vibrate(60);
+            closeScannerModal().then(() => processScannedCode(decodedText));
+          },
+          () => {}
+        );
+
+        isScannerRunning = true;
+        document.getElementById("scannerStatusMsg").innerText = "Hold tag steady inside the box...";
+
+        // Check if torch/flashlight is supported
+        try {
+          const caps = html5QrScanner.getRunningTrackCapabilities();
+          if (caps && caps.torch) {
+            const btnTorch = document.getElementById("btnTorch");
+            btnTorch.style.display = "inline-flex";
+            btnTorch.innerText = "🔦 Torch: Off";
+          }
+        } catch (e) {}
+      } catch (err) {
+        document.getElementById("scannerStatusMsg").innerText =
+          "Camera error: " + (err && err.message ? err.message : "Allow camera permission in browser.");
+      }
+    }
+
+    async function toggleScannerTorch() {
+      if (!html5QrScanner || !isScannerRunning) return;
+      try {
+        isTorchOn = !isTorchOn;
+        await html5QrScanner.applyVideoConstraints({ advanced: [{ torch: isTorchOn }] });
+        document.getElementById("btnTorch").innerText = isTorchOn ? "🔦 Torch: On" : "🔦 Torch: Off";
+      } catch (e) {
+        isTorchOn = false;
+      }
+    }
+
+    async function closeScannerModal() {
+      document.getElementById("scannerModal").classList.remove("active");
+      if (html5QrScanner && isScannerRunning) {
+        try {
+          await html5QrScanner.stop();
+        } catch (e) {}
+        isScannerRunning = false;
+      }
     }
 
     function escapeHtml(str) {
