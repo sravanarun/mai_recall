@@ -1133,7 +1133,7 @@
         </div>
 
         <div class="search-scan-wrap">
-          <input type="text" class="search-input" id="quickSearch" placeholder="Search weight, lot, variant, or scan..." oninput="applyWorkspaceFilters()" onkeydown="handleSearchKeydown(event)">
+          <input type="text" class="search-input" id="quickSearch" placeholder="Search weight, lot, variant, or scan..." oninput="handleSearchInput()" onkeydown="handleSearchKeydown(event)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
           <button class="btn-scan" type="button" onclick="openScannerModal()" title="Scan jewelry tag barcode">📷 Scan</button>
         </div>
 
@@ -2158,17 +2158,56 @@
     let isScannerRunning = false;
     let isTorchOn = false;
 
+    let searchDebounceTimer = null;
+
+    function handleSearchInput() {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        applyWorkspaceFilters();
+      }, 250);
+    }
+
     function handleSearchKeydown(e) {
       if (e.key === "Enter") {
+        clearTimeout(searchDebounceTimer);
         const val = (e.target.value || "").trim();
         // If a hardware barcode scanner dumped a long code (or TAB-separated code), auto-parse it
         if (val.length >= 20 || val.includes("\t")) {
           e.preventDefault();
           e.target.value = "";
           processScannedCode(val);
+        } else {
+          applyWorkspaceFilters();
         }
       }
     }
+
+    // Hands-free global hardware scanner listener (works even without tapping the search box)
+    let hwScanBuffer = "";
+    let hwScanLastTime = 0;
+    window.addEventListener("keydown", (e) => {
+      if (!activeCounter) return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA") return;
+
+      const now = Date.now();
+      if (now - hwScanLastTime > 120) {
+        hwScanBuffer = "";
+      }
+      hwScanLastTime = now;
+
+      if (e.key === "Enter") {
+        if (hwScanBuffer.length >= 20) {
+          e.preventDefault();
+          const code = hwScanBuffer;
+          hwScanBuffer = "";
+          processScannedCode(code);
+        } else {
+          hwScanBuffer = "";
+        }
+      } else if (e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        hwScanBuffer += e.key;
+      }
+    });
 
     function parseTagBarcode(raw) {
       const trimmed = String(raw || "").trim();
