@@ -28,6 +28,9 @@
       --warn-hover: #d97706;
       --warn-soft: rgba(245, 158, 11, 0.15);
       --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --info: #38bdf8;
+      --info-soft: rgba(56, 189, 248, 0.14);
       --text: #f8fafc;
       --text-muted: #94a3b8;
     }
@@ -324,6 +327,15 @@
       align-items: center;
       flex-wrap: wrap;
     }
+    .controls-panel.scan-only-mode {
+      padding: 8px 10px;
+      background: transparent;
+      border: none;
+      margin-bottom: 6px;
+    }
+    .controls-panel.scan-only-mode .controls-row {
+      justify-content: space-between;
+    }
 
     .status-tabs {
       display: flex;
@@ -383,6 +395,7 @@
       border: 1px solid var(--border);
       border-radius: 7px;
       padding: 3px;
+      gap: 2px;
     }
     .view-btn {
       background: transparent;
@@ -393,6 +406,7 @@
       font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
     .view-btn.active {
       background: var(--primary);
@@ -425,6 +439,171 @@
       border-color: var(--primary);
       color: #34d399;
     }
+
+    /* =================================================
+       QUICK SCAN MODE (BLANK, DISTRACTION-FREE CANVAS)
+       ================================================= */
+    .quick-scan-wrap {
+      min-height: 58vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 12px;
+      text-align: center;
+      gap: 18px;
+    }
+
+    .qs-blank-stage {
+      width: 100%;
+      max-width: 460px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      border-radius: 16px;
+      padding: 24px 18px;
+      border: 1px dashed rgba(51, 65, 85, 0.7);
+      background: rgba(21, 30, 50, 0.35);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .qs-blank-stage.state-ok {
+      border-style: solid;
+      border-color: var(--primary);
+      background: rgba(16, 185, 129, 0.12);
+    }
+    .qs-blank-stage.state-info {
+      border-style: solid;
+      border-color: var(--info);
+      background: rgba(56, 189, 248, 0.10);
+    }
+    .qs-blank-stage.state-warn {
+      border-style: solid;
+      border-color: var(--warn);
+      background: rgba(245, 158, 11, 0.12);
+    }
+    .qs-blank-stage.state-err {
+      border-style: solid;
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .qs-idle-icon {
+      font-size: 2.2rem;
+      opacity: 0.7;
+    }
+    .qs-idle-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0;
+    }
+    .qs-idle-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin: 0;
+      line-height: 1.45;
+      max-width: 340px;
+    }
+
+    .qs-result-badge {
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+    }
+    .qs-result-wt {
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+    .qs-result-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      background: rgba(11, 17, 33, 0.75);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 6px;
+      word-break: break-all;
+    }
+    .qs-result-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .qs-result-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .qs-input-row {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .qs-input {
+      flex: 1;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .qs-input:focus { border-color: var(--primary); }
+
+    .qs-cam-btn {
+      background: var(--primary);
+      color: #052e16;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .qs-cam-btn:hover { background: var(--primary-hover); color: #fff; }
+
+    .qs-footer-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* Live Banner Inside Camera Modal for Quick Scan */
+    .scanner-live-feedback {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-align: center;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .scanner-live-feedback.show { display: block; }
+    .scanner-live-feedback.ok { border-color: var(--primary); background: var(--primary-soft); color: #34d399; }
+    .scanner-live-feedback.info { border-color: var(--info); background: var(--info-soft); color: var(--info); }
+    .scanner-live-feedback.warn { border-color: var(--warn); background: var(--warn-soft); color: #fbbf24; }
+    .scanner-live-feedback.err { border-color: var(--danger); background: var(--danger-soft); color: #f87171; }
 
     /* =================================================
        CARD VIEW (1 ITEM PER DISPLAY)
@@ -1123,7 +1302,7 @@
     </div>
 
     <!-- Compact Controls -->
-    <div class="controls-panel">
+    <div class="controls-panel" id="controlsPanel">
       <div class="controls-row">
         <div class="status-tabs" id="statusTabs">
           <button class="tab-btn active" data-status="pending" onclick="setStatusFilter('pending')">Pending (<span id="tabPending">0</span>)</button>
@@ -1132,7 +1311,7 @@
           <button class="tab-btn" data-status="all" onclick="setStatusFilter('all')">All (<span id="tabAll">0</span>)</button>
         </div>
 
-        <div class="search-scan-wrap">
+        <div class="search-scan-wrap" id="searchScanWrap">
           <input type="text" class="search-input" id="quickSearch" placeholder="Search weight, lot, variant, or scan..." oninput="handleSearchInput()" onkeydown="handleSearchKeydown(event)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
           <button class="btn-scan" type="button" onclick="openScannerModal()" title="Scan jewelry tag barcode">📷 Scan</button>
         </div>
@@ -1147,10 +1326,11 @@
         <div class="view-toggle">
           <button class="view-btn active" id="btnViewCard" onclick="setViewMode('card')">Card</button>
           <button class="view-btn" id="btnViewList" onclick="setViewMode('list')">List</button>
+          <button class="view-btn" id="btnViewScan" onclick="setViewMode('scan')">⚡ Quick Scan</button>
         </div>
       </div>
 
-      <!-- Compact 1-Line Scan Readout (Hidden until used) -->
+      <!-- Compact 1-Line Scan Readout (Card/List modes only) -->
       <div class="scan-readout" id="scanReadout">
         <div class="scan-readout-text" id="scanReadoutText"></div>
         <div class="scan-readout-actions" id="scanReadoutActions"></div>
@@ -1158,6 +1338,38 @@
 
       <!-- Quick Category Filter Pills -->
       <div class="pills-scroll" id="categoryPills"></div>
+    </div>
+
+    <!-- =================================================
+         QUICK SCAN VIEW (BLANK AUTO-TAKEN MODE)
+         ================================================= -->
+    <div id="quickScanWrap" class="quick-scan-wrap" style="display:none;">
+      <div class="qs-blank-stage" id="qsBlankStage">
+        <div class="qs-idle-icon">⚡</div>
+        <h3 class="qs-idle-title">Ready to Scan</h3>
+        <p class="qs-idle-sub">Screen stays blank to avoid confusion. Scan any tag and matched items are automatically marked <b>Taken</b>.</p>
+      </div>
+
+      <div class="qs-input-row">
+        <input
+          type="text"
+          class="qs-input"
+          id="quickScanInput"
+          placeholder="Scanner ready (or type/paste barcode)..."
+          onkeydown="handleQuickScanKeydown(event)"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+        >
+        <button class="qs-cam-btn" type="button" onclick="openScannerModal()">📷 Camera</button>
+      </div>
+
+      <div class="qs-footer-meta">
+        <span>Auto-Taken this session: <b id="qsSessionCount" style="color:var(--primary);">0</b></span>
+        <button class="btn-xs" id="qsSoundToggle" type="button" onclick="toggleQuickScanSound()">🔊 Sound: On</button>
+        <button class="btn-xs" id="qsUndoBtn" type="button" onclick="undoLastAction()" style="display:none;">↩ Undo Last</button>
+      </div>
     </div>
 
     <!-- Card View -->
@@ -1265,15 +1477,16 @@
   <div class="modal-backdrop" id="scannerModal" onclick="if(event.target.id==='scannerModal') closeScannerModal()">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <h3 style="margin:0; font-size:1.02rem;">📷 Scan Tag Barcode</h3>
+        <h3 style="margin:0; font-size:1.02rem;" id="scannerModalTitle">📷 Scan Tag Barcode</h3>
         <button class="lb-close" style="width:30px; height:30px; font-size:0.95rem;" onclick="closeScannerModal()">✕</button>
       </div>
-      <p style="margin:0 0 10px 0; font-size:0.76rem; color:var(--text-muted);">Point camera at the tag DataMatrix / barcode. Auto-removes first 7 chars &amp; matches Variant + Lot.</p>
+      <p id="scannerModalSub" style="margin:0 0 10px 0; font-size:0.76rem; color:var(--text-muted);">Point camera at the tag DataMatrix / barcode. Auto-removes first 7 chars &amp; matches Variant + Lot.</p>
       <div id="qr-reader"></div>
+      <div id="scannerLiveFeedback" class="scanner-live-feedback"></div>
       <div id="scannerStatusMsg" style="font-size:0.75rem; color:var(--text-muted); margin-top:8px; text-align:center;">Starting camera...</div>
       <div class="scanner-toolbar">
         <button class="btn" id="btnTorch" style="display:none;" onclick="toggleScannerTorch()">🔦 Torch: Off</button>
-        <button class="btn" style="margin-left:auto;" onclick="closeScannerModal()">Close</button>
+        <button class="btn" style="margin-left:auto;" onclick="closeScannerModal()">Done / Close</button>
       </div>
     </div>
   </div>
@@ -1327,8 +1540,7 @@
     })();
 
     /* =====================================================================
-       2. FIREBASE REALTIME DATABASE CONFIG (Paste your free config here!)
-       Leave as-is to test locally; paste your databaseURL to enable live sync.
+       2. FIREBASE REALTIME DATABASE CONFIG
        ===================================================================== */
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyD3LYt1Gf2Y1l2dA-baX8P2QdPNnebOIO8",
@@ -1348,12 +1560,18 @@
     let activeCounter = null;       // Selected counter name or null (landing)
     let activeStatusFilter = "pending";
     let activeCategory = "ALL";
-    let viewMode = "card";          // 'card' | 'list'
+    let viewMode = "card";          // 'card' | 'list' | 'scan'
     let filteredItems = [];
     let currentIdx = 0;
     let currentItemKey = null;      // Tracks what's currently on screen for smooth live sync
     let lastAction = null;          // { key, prevStatus, newStatus }
     let toastTimer = null;
+
+    // Quick Scan Mode state
+    let qsSessionTakenCount = 0;
+    let qsClearTimer = null;
+    let qsSoundEnabled = true;
+    let audioCtx = null;
 
     let firebaseDb = null;
     let isFirebaseLive = false;
@@ -1368,13 +1586,11 @@
     });
 
     function initStorageAndSync() {
-      // Load local cache first so UI is instant
       try {
         const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
         if (saved) statusMap = JSON.parse(saved) || {};
       } catch (e) { statusMap = {}; }
 
-      // Check if user pasted real Firebase databaseURL
       const hasConfig = FIREBASE_CONFIG.databaseURL &&
                         !FIREBASE_CONFIG.databaseURL.includes("PASTE_") &&
                         FIREBASE_CONFIG.databaseURL.startsWith("https://");
@@ -1388,13 +1604,11 @@
         firebase.initializeApp(FIREBASE_CONFIG);
         firebaseDb = firebase.database();
 
-        // Monitor connection state
         firebaseDb.ref(".info/connected").on("value", (snap) => {
           isFirebaseLive = snap.val() === true;
           updateSyncBadges(isFirebaseLive, isFirebaseLive ? "Live Sync" : "Reconnecting...");
         });
 
-        // Listen for real-time status updates across all devices
         firebaseDb.ref("recall_status").on("value", (snapshot) => {
           const remote = snapshot.val() || {};
           const nextMap = {};
@@ -1481,7 +1695,6 @@
       let skippedCount = 0;
 
       rows.forEach((r, idx) => {
-        // Strictly keep ONLY rows where "recall given" is "Yes"
         const recallGiven = getCol(r, ["recall given", "Recall Given", "Recall", "Status"]);
         if (recallGiven.toLowerCase() !== "yes") {
           skippedCount++;
@@ -1500,7 +1713,6 @@
         const qty = parseInt(getCol(r, ["Qty", "Quantity"]), 10) || 1;
         const design = variant.length >= 9 ? variant.slice(2, 9).toUpperCase() : variant.toUpperCase();
 
-        // Unique key per recall item: ReqNo + Variant + LotNo (auto-resets on new weekly Req No)
         const key = sanitizeFirebaseKey(`${reqNo}_${variant}_${lot}`);
 
         allItems.push({
@@ -1579,7 +1791,6 @@
       document.getElementById("ovBarTaken").style.width = total ? `${(taken / total) * 100}%` : "0%";
       document.getElementById("ovBarNF").style.width = total ? `${(nf / total) * 100}%` : "0%";
 
-      // Sort counters by Pending descending, then name
       const sortedCounters = Array.from(counterStats.values()).sort((a, b) => b.pending - a.pending || a.name.localeCompare(b.name));
       const grid = document.getElementById("counterGrid");
       grid.innerHTML = "";
@@ -1619,6 +1830,11 @@
       activeCategory = "ALL";
       currentIdx = 0;
       currentItemKey = null;
+      qsSessionTakenCount = 0;
+      document.getElementById("qsSessionCount").innerText = "0";
+      document.getElementById("qsUndoBtn").style.display = "none";
+      resetQuickScanStage();
+
       document.getElementById("quickSearch").value = "";
       document.getElementById("sortSelect").value = "default";
       document.getElementById("wsCounterName").innerText = counterName;
@@ -1630,6 +1846,7 @@
     }
 
     function goBackToCounters() {
+      clearTimeout(qsClearTimer);
       activeCounter = null;
       currentItemKey = null;
       document.getElementById("workspaceView").style.display = "none";
@@ -1664,7 +1881,27 @@
       viewMode = mode;
       document.getElementById("btnViewCard").classList.toggle("active", mode === "card");
       document.getElementById("btnViewList").classList.toggle("active", mode === "list");
+      document.getElementById("btnViewScan").classList.toggle("active", mode === "scan");
+
+      const isScan = mode === "scan";
+      document.getElementById("controlsPanel").classList.toggle("scan-only-mode", isScan);
+      document.getElementById("statusTabs").style.display = isScan ? "none" : "flex";
+      document.getElementById("searchScanWrap").style.display = isScan ? "none" : "flex";
+      document.getElementById("sortSelect").style.display = isScan ? "none" : "inline-block";
+      document.getElementById("categoryPills").style.display = isScan ? "none" : "flex";
+      if (isScan) {
+        clearScanReadout();
+        resetQuickScanStage();
+      }
+
       renderWorkspaceBody();
+
+      if (isScan) {
+        setTimeout(() => {
+          const inp = document.getElementById("quickScanInput");
+          if (inp && window.innerWidth > 860) inp.focus();
+        }, 50);
+      }
     }
 
     function updateWorkspaceSummary() {
@@ -1730,7 +1967,6 @@
       const q = (document.getElementById("quickSearch").value || "").trim().toLowerCase();
       const sortBy = document.getElementById("sortSelect").value;
 
-      // 1. Filter by status + search first (to compute accurate category pill counts)
       const statusAndSearch = cItems.filter(it => {
         const st = getStatus(it.key);
         if (activeStatusFilter !== "all" && st !== activeStatusFilter) return false;
@@ -1744,18 +1980,15 @@
 
       renderCategoryPills(statusAndSearch);
 
-      // 2. Apply Category pill filter
       filteredItems = activeCategory === "ALL"
         ? statusAndSearch.slice()
         : statusAndSearch.filter(it => it.cat === activeCategory);
 
-      // 3. Sort
       if (sortBy === "wt_asc") filteredItems.sort((a, b) => a.wt - b.wt);
       else if (sortBy === "wt_desc") filteredItems.sort((a, b) => b.wt - a.wt);
       else if (sortBy === "lot_asc") filteredItems.sort((a, b) => a.lot.localeCompare(b.lot));
       else filteredItems.sort((a, b) => a.origIdx - b.origIdx);
 
-      // Preserve current index cleanly
       if (resetIndex) {
         currentIdx = 0;
       } else if (currentIdx >= filteredItems.length) {
@@ -1773,8 +2006,11 @@
         return;
       }
 
-      // If in Card view and a teammate changed the exact item we're viewing,
-      // show a non-jarring banner instead of ripping the card off screen!
+      if (viewMode === "scan") {
+        updateWorkspaceSummary();
+        return;
+      }
+
       if (viewMode === "card" && currentItemKey) {
         const newSt = getStatus(currentItemKey);
         if (newSt !== prevStatusOfCurrent) {
@@ -1787,7 +2023,6 @@
         }
       }
 
-      // Otherwise silently keep our current item pinned if still in list
       const keepKey = currentItemKey;
       applyWorkspaceFilters(false);
       if (keepKey) {
@@ -1806,12 +2041,24 @@
     }
 
     /* =====================================================================
-       7. RENDER CARD VIEW & COMPACT LIST VIEW
+       7. RENDER CARD VIEW, LIST VIEW & QUICK SCAN VIEW
        ===================================================================== */
     function renderWorkspaceBody() {
       const cardWrap = document.getElementById("cardViewWrap");
       const listWrap = document.getElementById("listViewWrap");
+      const scanWrap = document.getElementById("quickScanWrap");
       const bottomBar = document.getElementById("bottomActionsBar");
+
+      if (viewMode === "scan") {
+        cardWrap.style.display = "none";
+        listWrap.style.display = "none";
+        bottomBar.style.display = "none";
+        scanWrap.style.display = "flex";
+        currentItemKey = null;
+        return;
+      }
+
+      scanWrap.style.display = "none";
 
       if (viewMode === "card") {
         cardWrap.style.display = "block";
@@ -1864,12 +2111,10 @@
       document.getElementById("dispGroup").innerText = item.group;
       document.getElementById("dispReqNo").innerText = item.reqNo;
 
-      // Status chip
       const chip = document.getElementById("dispStatusChip");
       chip.className = "status-chip " + st;
       chip.innerText = st === "taken" ? "✔ TAKEN" : (st === "not_found" ? "⚠ NOT FOUND" : "PENDING");
 
-      // Teammate banner
       const banner = document.getElementById("teammateBanner");
       if (fromTeammate && st !== "pending") {
         banner.className = `teammate-banner show ${st}`;
@@ -1879,7 +2124,6 @@
         banner.className = "teammate-banner";
       }
 
-      // Bottom buttons state
       const btnTaken = document.getElementById("btnTaken");
       const btnNF = document.getElementById("btnNotFound");
       btnTaken.classList.toggle("active", st === "taken");
@@ -1890,7 +2134,6 @@
       document.getElementById("prevBtn").disabled = currentIdx === 0;
       document.getElementById("nextBtn").disabled = currentIdx >= filteredItems.length - 1;
 
-      // Load internal image (only reload if design changed)
       const img = document.getElementById("itemImg");
       if (img.dataset.design !== item.design) {
         img.dataset.design = item.design;
@@ -1902,7 +2145,6 @@
         img.src = `${IMAGE_BASE}${item.design}.jpg`;
       }
 
-      // Smart 1-ahead background preload
       const nextItem = filteredItems[currentIdx + 1];
       if (nextItem && nextItem.design !== item.design) {
         window._imgPreloader.onerror = function() {
@@ -1995,7 +2237,6 @@
         (nextStatus === "not_found" ? "Marked Not Found" : "Reset to Pending")
       );
 
-      // Auto-advance cleanly when working inside a filtered tab
       if (activeStatusFilter !== "all" && nextStatus !== activeStatusFilter) {
         currentItemKey = null;
         applyWorkspaceFilters(false);
@@ -2003,7 +2244,6 @@
         updateWorkspaceSummary();
         const curItem = filteredItems[currentIdx];
         if (curItem) renderSingleCard(curItem, false);
-        // Move to next item if viewing All and marking Taken/Not Found
         if (activeStatusFilter === "all" && nextStatus !== "pending" && currentIdx < filteredItems.length - 1) {
           currentIdx++;
           currentItemKey = filteredItems[currentIdx].key;
@@ -2030,6 +2270,16 @@
       lastAction = null;
       setStatus(key, prevStatus);
       hideToast();
+
+      if (viewMode === "scan") {
+        if (qsSessionTakenCount > 0) qsSessionTakenCount--;
+        document.getElementById("qsSessionCount").innerText = qsSessionTakenCount;
+        document.getElementById("qsUndoBtn").style.display = "none";
+        updateWorkspaceSummary();
+        showQuickScanStage("info", "↩ UNDONE", "", "Last scanned item reset to previous status.", "", 2000);
+        return;
+      }
+
       applyWorkspaceFilters(false);
       const pos = filteredItems.findIndex(it => it.key === key);
       if (pos >= 0 && viewMode === "card") {
@@ -2061,7 +2311,7 @@
     }
 
     /* =====================================================================
-       9. LIGHTBOX & KEYBOARD SHORTCUTS
+       9. LIGHTBOX & KEYBOARD / HARDWARE SCANNER LISTENER
        ===================================================================== */
     function openLightboxForCurrent() {
       if (!filteredItems[currentIdx]) return;
@@ -2093,7 +2343,6 @@
       document.getElementById("lightboxModal").classList.remove("active");
     }
 
-    // Unified keyboard & hands-free hardware scanner listener (prevents Enter/N from auto-marking items)
     let hwScanBuffer = "";
     let hwScanLastTime = 0;
 
@@ -2114,7 +2363,6 @@
       }
       hwScanLastTime = now;
 
-      // Capture hardware scanner burst (never triggers Taken / Not Found shortcuts)
       if (e.key === "Enter") {
         if (hwScanBuffer.length >= 18) {
           e.preventDefault();
@@ -2129,7 +2377,7 @@
 
       if (e.key === "Tab" && hwScanBuffer.length >= 10) {
         e.preventDefault();
-        hwScanBuffer += "	";
+        hwScanBuffer += "\t";
         return;
       }
 
@@ -2138,7 +2386,6 @@
         return;
       }
 
-      // Safe navigation-only shortcuts (Arrow keys)
       if (viewMode === "card" && filteredItems.length > 0 && hwScanBuffer.length === 0) {
         if (e.key === "ArrowRight") { e.preventDefault(); navigateItem(1); }
         else if (e.key === "ArrowLeft") { e.preventDefault(); navigateItem(-1); }
@@ -2146,7 +2393,7 @@
     });
 
     /* =====================================================================
-       10. EXCEL EXPORT (BACK-OFFICE RECONCILIATION)
+       10. EXCEL EXPORT
        ===================================================================== */
     function openExportModal() {
       document.getElementById("exportScopeText").innerText = activeCounter
@@ -2191,13 +2438,223 @@
       XLSX.writeFile(wb, `Recall_${scopeTag}_${filterStatus}_${new Date().toISOString().slice(0, 10)}.xlsx`);
     }
 
+    /* =====================================================================
+       11. QUICK SCAN ENGINE (BLANK SCREEN + AUTO-TAKEN + AUDIO FEEDBACK)
+       ===================================================================== */
+    function toggleQuickScanSound() {
+      qsSoundEnabled = !qsSoundEnabled;
+      document.getElementById("qsSoundToggle").innerText = qsSoundEnabled ? "🔊 Sound: On" : "🔇 Sound: Off";
+    }
+
+    function playScanTone(type) {
+      if (!qsSoundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) return;
+          audioCtx = new AudioContext();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const beep = (freq, start, dur, vol = 0.14, wave = "sine") => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(vol, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + dur);
+        };
+
+        if (type === "ok") {
+          beep(880, now, 0.11, 0.15, "sine");
+          beep(1320, now + 0.09, 0.14, 0.15, "sine");
+        } else if (type === "info") {
+          beep(660, now, 0.09, 0.12, "triangle");
+          beep(660, now + 0.12, 0.09, 0.12, "triangle");
+        } else if (type === "warn") {
+          beep(440, now, 0.14, 0.15, "triangle");
+          beep(350, now + 0.15, 0.16, 0.15, "triangle");
+        } else {
+          beep(220, now, 0.22, 0.18, "sawtooth");
+        }
+      } catch (e) {}
+    }
+
+    function handleQuickScanKeydown(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const val = (e.target.value || "").trim();
+        e.target.value = "";
+        if (val) processQuickScan(val);
+      }
+    }
+
+    function resetQuickScanStage() {
+      clearTimeout(qsClearTimer);
+      const stage = document.getElementById("qsBlankStage");
+      if (!stage) return;
+      stage.className = "qs-blank-stage";
+      stage.innerHTML = `
+        <div class="qs-idle-icon">⚡</div>
+        <h3 class="qs-idle-title">Ready to Scan</h3>
+        <p class="qs-idle-sub">Screen stays blank to avoid confusion. Scan any tag and matched items are automatically marked <b>Taken</b>.</p>
+      `;
+    }
+
+    function showQuickScanStage(stateType, titleHtml, wtText, codeText, subText, autoClearMs = 2500, extraActionsHtml = "") {
+      clearTimeout(qsClearTimer);
+      const stage = document.getElementById("qsBlankStage");
+      if (!stage) return;
+
+      const colorMap = {
+        ok: "#34d399",
+        info: "#38bdf8",
+        warn: "#fbbf24",
+        err: "#f87171"
+      };
+
+      stage.className = `qs-blank-stage state-${stateType}`;
+      stage.innerHTML = `
+        <div class="qs-result-badge" style="color:${colorMap[stateType] || '#fff'};">${titleHtml}</div>
+        ${wtText ? `<div class="qs-result-wt">${escapeHtml(wtText)}</div>` : ""}
+        ${codeText ? `<div class="qs-result-code">${escapeHtml(codeText)}</div>` : ""}
+        ${subText ? `<div class="qs-result-sub">${escapeHtml(subText)}</div>` : ""}
+        ${extraActionsHtml ? `<div class="qs-result-actions">${extraActionsHtml}</div>` : ""}
+      `;
+
+      if (autoClearMs > 0) {
+        qsClearTimer = setTimeout(resetQuickScanStage, autoClearMs);
+      }
+    }
+
+    function updateScannerLiveBanner(type, text) {
+      const el = document.getElementById("scannerLiveFeedback");
+      if (!el) return;
+      el.className = `scanner-live-feedback show ${type}`;
+      el.innerText = text;
+    }
+
+    function processQuickScan(rawText) {
+      const parsed = parseTagBarcode(rawText);
+      if (!parsed) return;
+
+      let match = null;
+      if (parsed.variant && parsed.lot) {
+        match = allItems.find(
+          it => it.variant.toUpperCase() === parsed.variant && it.lot.toUpperCase() === parsed.lot
+        );
+      }
+
+      const displayCode = (parsed.variant && parsed.lot)
+        ? `${parsed.variant} · ${parsed.lot}`
+        : parsed.raw;
+
+      if (match) {
+        if (match.counter === activeCounter) {
+          const prevStatus = getStatus(match.key);
+          if (prevStatus === "taken") {
+            playScanTone("info");
+            if (navigator.vibrate) navigator.vibrate(40);
+            showQuickScanStage(
+              "info",
+              "ℹ ALREADY TAKEN",
+              `${match.wt.toFixed(3)} g`,
+              displayCode,
+              `${match.cat} • ${match.group}`,
+              2400
+            );
+            updateScannerLiveBanner("info", `ℹ Already Taken: ${match.wt.toFixed(3)}g (${match.lot})`);
+          } else {
+            lastAction = { key: match.key, prevStatus, newStatus: "taken" };
+            setStatus(match.key, "taken");
+            qsSessionTakenCount++;
+            document.getElementById("qsSessionCount").innerText = qsSessionTakenCount;
+            document.getElementById("qsUndoBtn").style.display = "inline-block";
+            updateWorkspaceSummary();
+
+            playScanTone("ok");
+            if (navigator.vibrate) navigator.vibrate(60);
+
+            showQuickScanStage(
+              "ok",
+              "✔ TAKEN",
+              `${match.wt.toFixed(3)} g`,
+              displayCode,
+              `${match.cat} • ${match.group} • Qty ${match.qty}`,
+              2400,
+              `<button class="btn-xs" onclick="undoLastAction()">↩ Undo</button>`
+            );
+            updateScannerLiveBanner("ok", `✔ Auto-Taken: ${match.wt.toFixed(3)}g • ${match.lot}`);
+          }
+        } else {
+          // Belongs to another counter
+          playScanTone("warn");
+          if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+          const safeCounter = match.counter.replace(/'/g, "\\'");
+          showQuickScanStage(
+            "warn",
+            `⚠ IN ${escapeHtml(match.counter).toUpperCase()}`,
+            `${match.wt.toFixed(3)} g`,
+            displayCode,
+            `Item belongs to ${match.counter}, not ${activeCounter}.`,
+            5000,
+            `
+              <button class="btn-xs" style="border-color:var(--primary); color:#34d399;" onclick="quickMarkCrossCounter('${match.key}')">✔ Mark Taken Anyway</button>
+              <button class="btn-xs" onclick="openCounter('${safeCounter}'); setViewMode('scan');">Switch Counter</button>
+            `
+          );
+          updateScannerLiveBanner("warn", `⚠ Wrong Counter (${match.counter}): ${match.lot}`);
+        }
+      } else {
+        playScanTone("err");
+        if (navigator.vibrate) navigator.vibrate([80, 50, 80]);
+        showQuickScanStage(
+          "err",
+          "✖ NOT IN RECALL LIST",
+          "",
+          displayCode,
+          "No matching item found. Nothing was marked.",
+          3000
+        );
+        updateScannerLiveBanner("err", `✖ Not Found: ${displayCode}`);
+      }
+    }
+
+    function quickMarkCrossCounter(itemKey) {
+      const match = allItems.find(it => it.key === itemKey);
+      if (!match) return;
+      const prevStatus = getStatus(match.key);
+      lastAction = { key: match.key, prevStatus, newStatus: "taken" };
+      setStatus(match.key, "taken");
+      qsSessionTakenCount++;
+      document.getElementById("qsSessionCount").innerText = qsSessionTakenCount;
+      document.getElementById("qsUndoBtn").style.display = "inline-block";
+      updateWorkspaceSummary();
+      playScanTone("ok");
+      showQuickScanStage(
+        "ok",
+        `✔ TAKEN (${escapeHtml(match.counter)})`,
+        `${match.wt.toFixed(3)} g`,
+        `${match.variant} · ${match.lot}`,
+        "Marked Taken across counter.",
+        2200,
+        `<button class="btn-xs" onclick="undoLastAction()">↩ Undo</button>`
+      );
+    }
 
     /* =====================================================================
-       11. BARCODE SCANNER (PHONE CAMERA + HARDWARE SCANNER)
+       12. BARCODE SCANNER (PHONE CAMERA + HARDWARE SCANNER)
        ===================================================================== */
     let html5QrScanner = null;
     let isScannerRunning = false;
     let isTorchOn = false;
+    let lastCamCode = "";
+    let lastCamTime = 0;
 
     let searchDebounceTimer = null;
 
@@ -2212,7 +2669,6 @@
       if (e.key === "Enter") {
         clearTimeout(searchDebounceTimer);
         const val = (e.target.value || "").trim();
-        // If a hardware barcode scanner dumped a long code (or TAB-separated code), auto-parse it
         if (val.length >= 20 || val.includes("\t")) {
           e.preventDefault();
           e.target.value = "";
@@ -2222,8 +2678,6 @@
         }
       }
     }
-
-
 
     function parseTagBarcode(raw) {
       const trimmed = String(raw || "").trim();
@@ -2239,10 +2693,10 @@
         };
       }
 
-      // Case 2: Raw tag with 7-char prefix (e.g., H1FDNEW51F2D1VCHO2A002EA000008 or H1FDNPD 552811VJYE1A09 2JA005402)
+      // Case 2: Raw tag with 7-char prefix
       const compact = trimmed.replace(/\s+/g, "").toUpperCase();
       if (compact.length >= 22) {
-        const withoutPrefix = compact.slice(7); // Remove first 7 digits/chars
+        const withoutPrefix = compact.slice(7);
         const variant = withoutPrefix.slice(0, 14);
         const lot = withoutPrefix.slice(14);
         if (variant.length === 14 && lot.length >= 4) {
@@ -2254,6 +2708,11 @@
     }
 
     function processScannedCode(rawText) {
+      if (viewMode === "scan") {
+        processQuickScan(rawText);
+        return;
+      }
+
       const parsed = parseTagBarcode(rawText);
       if (!parsed) return;
 
@@ -2274,7 +2733,6 @@
 
       if (match) {
         if (match.counter === activeCounter) {
-          // Jump directly to the matched item in Card view
           document.getElementById("quickSearch").value = "";
           activeCategory = "ALL";
           const st = getStatus(match.key);
@@ -2285,6 +2743,7 @@
           viewMode = "card";
           document.getElementById("btnViewCard").classList.add("active");
           document.getElementById("btnViewList").classList.remove("active");
+          document.getElementById("btnViewScan").classList.remove("active");
           applyWorkspaceFilters(true);
 
           const pos = filteredItems.findIndex(it => it.key === match.key);
@@ -2301,7 +2760,6 @@
             <button class="btn-xs" onclick="clearScanReadout()">✕</button>
           `;
         } else {
-          // Found in another counter
           readout.className = "scan-readout show warn";
           textEl.innerHTML = `<span style="color:var(--warn); font-weight:800;">⚠ In ${escapeHtml(match.counter)}:</span> <span class="scan-code-pill">${escapeHtml(displayCode)}</span>`;
           actEl.innerHTML = `
@@ -2311,7 +2769,6 @@
           `;
         }
       } else {
-        // Not in recall list (or garbled camera read)
         readout.className = "scan-readout show err";
         textEl.innerHTML = `<span style="color:var(--danger); font-weight:800;">✖ Not Found:</span> <span class="scan-code-pill">${escapeHtml(displayCode)}</span>`;
         actEl.innerHTML = `
@@ -2349,6 +2806,21 @@
         alert("Scanner library is still loading. Check internet connection and try again.");
         return;
       }
+
+      const isQuick = viewMode === "scan";
+      document.getElementById("scannerModalTitle").innerText = isQuick
+        ? "⚡ Quick Scan (Auto-Taken)"
+        : "📷 Scan Tag Barcode";
+      document.getElementById("scannerModalSub").innerText = isQuick
+        ? "Continuous mode: keep scanning tags one by one. Matched items auto-mark as Taken."
+        : "Point camera at the tag DataMatrix / barcode. Auto-removes first 7 chars & matches Variant + Lot.";
+
+      const liveFb = document.getElementById("scannerLiveFeedback");
+      liveFb.className = "scanner-live-feedback";
+      liveFb.innerText = "";
+      lastCamCode = "";
+      lastCamTime = 0;
+
       document.getElementById("scannerModal").classList.add("active");
       document.getElementById("scannerStatusMsg").innerText = "Starting rear camera...";
       document.getElementById("btnTorch").style.display = "none";
@@ -2377,16 +2849,26 @@
           { facingMode: "environment" },
           config,
           (decodedText) => {
-            if (navigator.vibrate) navigator.vibrate(60);
-            closeScannerModal().then(() => processScannedCode(decodedText));
+            if (viewMode === "scan") {
+              const now = Date.now();
+              if (decodedText === lastCamCode && now - lastCamTime < 1800) return;
+              if (now - lastCamTime < 650) return;
+              lastCamCode = decodedText;
+              lastCamTime = now;
+              processQuickScan(decodedText);
+            } else {
+              if (navigator.vibrate) navigator.vibrate(60);
+              closeScannerModal().then(() => processScannedCode(decodedText));
+            }
           },
           () => {}
         );
 
         isScannerRunning = true;
-        document.getElementById("scannerStatusMsg").innerText = "Hold tag steady inside the box...";
+        document.getElementById("scannerStatusMsg").innerText = isQuick
+          ? "Continuous scan active — point at next tag..."
+          : "Hold tag steady inside the box...";
 
-        // Check if torch/flashlight is supported
         try {
           const caps = html5QrScanner.getRunningTrackCapabilities();
           if (caps && caps.torch) {
